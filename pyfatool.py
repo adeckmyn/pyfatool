@@ -11,7 +11,7 @@ import re
 
 parser = argparse.ArgumentParser(prog="pyfatool")
 current_wdir = os.getcwd()
-__version__ = "0.2.0"
+__version__ = "0.3.0"
 __date__ = "15-12-2026"
 
 # Which frame parameters may be modified in a consistent way?
