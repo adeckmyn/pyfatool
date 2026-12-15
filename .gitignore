@@ -3,3 +3,18 @@
 .*.swp
 *~
 
+# Python bytecode
+__pycache__/
+*.py[cod]
+
+# build / packaging output
+build/
+dist/
+*.egg-info/
+
+# virtual environments
+.venv/
+venv/
+
+# test FA files, if you keep some in the repo folder
+# *.fa
