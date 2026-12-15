@@ -11,8 +11,8 @@ import re
 
 parser = argparse.ArgumentParser(prog="pyfatool")
 current_wdir = os.getcwd()
-__version__ = "0.1.3"
-__date__ = "27-02-2026"
+__version__ = "0.2.0"
+__date__ = "15-12-2026"
 
 # Which frame parameters may be modified in a consistent way?
 # besides the date, only a few others are allowed.
@@ -70,12 +70,10 @@ parser.add_argument('-D',  # 'domain'
     help="model domain",
     action = 'store_true',
     )
-
 parser.add_argument('--version',  # 'version'
     help="version",
     action = 'store_true',
     )
-args = parser.parse_args()
 
 def get_header(fafile):
     # read the first sector : 22 big-endian long integers
@@ -296,10 +294,15 @@ def get_domain(fafile, header=None):
     print(result)
 
 def modify_par(fafile, header, arg):
-    flist, hlist = get_list(fafile, header)
-    print(arg)
     par = arg[0]
     new_value = arg[1]
+    if par not in MODLIST:
+        print(f"ERROR: parameter {par} can not be modified. Allowed: {', '.join(MODLIST)}")
+        exit(1)
+    if not new_value.isdigit():
+        print(f"ERROR: value {new_value} must be a non-negative integer.")
+        exit(1)
+    flist, hlist = get_list(fafile, header)
     print(f"MOD: {par} = {new_value}")
     mod_field = MODLIST[par][0]
     mod_loc = MODLIST[par][1]
@@ -323,13 +326,13 @@ def modify_name(fafile, header, arg):
 
     if newname in flist:
         print(f"ERROR: field {newname} already exists.")
-        return
+        exit(1)
 
     try:
         i = flist.index(oldname)
     except ValueError:
         print(f"ERROR: {oldname} not found.")
-        return
+        exit(1)
 
     lsec = i // header['n_rec_seq']
     lloc = i % header['n_rec_seq']
@@ -351,6 +354,7 @@ def modify_date(fafile, header, arg):
 
 
 def main():
+    args = parser.parse_args()
     if args.version:
         print(f"pyfatool version: {__version__} ({__date__})")
         return
@@ -361,6 +365,9 @@ def main():
         return
     if not os.path.exists(fname):
         print(f"ERROR: file {fname} not found.")
+        exit(1)
+    if os.path.getsize(fname) < 22*8:
+        print(f"ERROR: file {fname} is empty or too short to be an FA file.")
         exit(1)
     if args.mp or args.mn or args.md:
         fmode = 'rb+'
